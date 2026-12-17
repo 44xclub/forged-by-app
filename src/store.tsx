@@ -1,0 +1,119 @@
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { repo } from './data/repo';
+import { DEFAULT_HABITS, FOODS, POSTS, Post, SESSIONS } from './data/seed';
+
+export type SetLog = { kg: string; reps: string; done: boolean };
+export type ActiveWorkout = { sessionId: string; name: string; startedAt: number; ex: { id: string; sets: SetLog[]; rest: number }[] };
+export type FoodEntry = { food: string; qty: number }; // qty in the food's own unit
+export type HistoryItem = { date: string; name: string; mins: number; volume: number; sets: number; top: Record<string, { kg: number; reps: number }> };
+
+export type State = {
+  version: 1;
+  name: string;
+  bio: string;
+  targets: { kcal: number; p: number; c: number; f: number };
+  food: Record<string, Record<string, FoodEntry[]>>; // date -> meal -> entries
+  water: Record<string, number>;
+  habitList: { id: string; label: string }[];
+  habits: Record<string, Record<string, boolean>>; // date -> habit -> done
+  streak: number;
+  history: HistoryItem[];
+  active: ActiveWorkout | null;
+  posts: Post[];
+  following: Record<string, boolean>;
+};
+
+const KEY = 'forgedby/state/v1';
+export const MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
+export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const seed = (): State => ({
+  version: 1,
+  name: 'Sam',
+  bio: '',
+  targets: { kcal: 2400, p: 180, c: 260, f: 75 },
+  food: { [dayKey()]: { Breakfast: [{ food: 'yog', qty: 170 }, { food: 'oats', qty: 50 }], Lunch: [{ food: 'chk', qty: 150 }, { food: 'rice', qty: 200 }], Dinner: [], Snacks: [] } },
+  water: {},
+  habitList: DEFAULT_HABITS,
+  habits: {},
+  streak: 12,
+  history: [],
+  active: null,
+  posts: POSTS,
+  following: { 'Coach Will': true },
+});
+
+type Ctx = { s: State; ready: boolean; set: (fn: (s: State) => State) => void };
+const StoreCtx = createContext<Ctx | null>(null);
+
+export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const [s, setS] = useState<State>(seed);
+  const [ready, setReady] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    repo.load<State>(KEY).then((saved) => {
+      if (saved && saved.version === 1) setS({ ...seed(), ...saved });
+      setReady(true);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => repo.save(KEY, s), 300);
+  }, [s, ready]);
+
+  const value = useMemo(() => ({ s, ready, set: (fn: (s: State) => State) => setS((prev) => fn(prev)) }), [s, ready]);
+  return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
+}
+
+export function useStore() {
+  const c = useContext(StoreCtx);
+  if (!c) throw new Error('useStore outside StoreProvider');
+  return c;
+}
+
+// ---------- Derived helpers ----------
+export const foodById = (id: string) => FOODS.find((f) => f.id === id)!;
+export const entryMacros = (e: FoodEntry) => {
+  const f = foodById(e.food);
+  const k = e.qty / f.per;
+  return { kcal: f.kcal * k, p: f.p * k, c: f.c * k, f: f.f * k };
+};
+export const dayTotals = (s: State, d = dayKey()) => {
+  const t = { kcal: 0, p: 0, c: 0, f: 0 };
+  const day = s.food[d] || {};
+  for (const m of Object.keys(day)) for (const e of day[m]) {
+    const x = entryMacros(e);
+    t.kcal += x.kcal; t.p += x.p; t.c += x.c; t.f += x.f;
+  }
+  return t;
+};
+export const habitsDone = (s: State, d = dayKey()) => s.habitList.filter((h) => s.habits[d]?.[h.id]).length;
+
+export const startWorkout = (s: State, sessionId: string): State => {
+  const ses = SESSIONS[sessionId];
+  return {
+    ...s,
+    active: {
+      sessionId, name: ses.name, startedAt: Date.now(),
+      ex: ses.items.map((it) => ({ id: it.ex, rest: it.rest, sets: Array.from({ length: it.sets }, () => ({ kg: String(it.kg), reps: it.reps.split('-')[0], done: false })) })),
+    },
+  };
+};
+
+export const finishWorkout = (s: State): State => {
+  const w = s.active;
+  if (!w) return s;
+  let volume = 0, sets = 0;
+  const top: HistoryItem['top'] = {};
+  for (const e of w.ex) for (const st of e.sets) {
+    if (!st.done) continue;
+    const kg = parseFloat(st.kg) || 0, reps = parseInt(st.reps) || 0;
+    volume += kg * reps; sets++;
+    if (!top[e.id] || kg > top[e.id].kg) top[e.id] = { kg, reps };
+  }
+  const mins = Math.max(1, Math.round((Date.now() - w.startedAt) / 60000));
+  return { ...s, active: null, history: [{ date: dayKey(), name: w.name, mins, volume, sets, top }, ...s.history] };
+};
