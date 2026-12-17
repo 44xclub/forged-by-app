@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Alert, Platform, Pressable, View } from 'react-native';
 import { Icon } from '../../src/components/Icon';
 import { Avatar, Card, Label, Mute, Row, Screen, T, s as us } from '../../src/components/ui';
 import { EXERCISES } from '../../src/data/seed';
@@ -7,7 +7,8 @@ import { useStore } from '../../src/store';
 import { C } from '../../src/theme';
 
 export default function You() {
-  const { s } = useStore();
+  const { s, reset } = useStore();
+  const doReset = () => Platform.OS === 'web' ? reset() : Alert.alert('Reset demo data?', 'Everything you have logged is replaced with fresh sample data.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Reset', style: 'destructive', onPress: reset }]);
   const best: Record<string, { kg: number; reps: number }> = {};
   for (const h of s.history) for (const [id, v] of Object.entries(h.top)) if (!best[id] || v.kg > best[id].kg) best[id] = v;
   const lifts = ['bench', 'squat', 'rdl', 'row'].map((id) => [id, best[id]] as const);
@@ -46,6 +47,7 @@ export default function You() {
         <T w="semi" size={16}>Want a coach in your corner?</T>
         <Mute style={{ marginTop: 2 }}>1:1 coaching with Will: a programme built for you, weekly check-ins and direct chat.</Mute>
       </Card>
+      <Pressable onPress={doReset} style={{ alignSelf: 'center', padding: 10 }}><Mute size={12}>Reset demo data</Mute></Pressable>
     </Screen>
   );
 }

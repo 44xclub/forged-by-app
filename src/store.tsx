@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { repo } from './data/repo';
-import { DEFAULT_HABITS, FOODS, POSTS, Post, SESSIONS } from './data/seed';
+import { DEMO_POSTS, demoFood, demoHabits, demoHistory } from './data/demo';
+import { DEFAULT_HABITS, FOODS, Post, SESSIONS } from './data/seed';
 
 export type SetLog = { kg: string; reps: string; done: boolean };
 export type ActiveWorkout = { sessionId: string; name: string; startedAt: number; ex: { id: string; sets: SetLog[]; rest: number }[] };
@@ -23,27 +24,30 @@ export type State = {
   following: Record<string, boolean>;
 };
 
-const KEY = 'forgedby/state/v1';
+const KEY = 'forgedby/state/v2';
 export const MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-const seed = (): State => ({
-  version: 1,
-  name: 'Sam',
-  bio: '',
-  targets: { kcal: 2400, p: 180, c: 260, f: 75 },
-  food: { [dayKey()]: { Breakfast: [{ food: 'yog', qty: 170 }, { food: 'oats', qty: 50 }], Lunch: [{ food: 'chk', qty: 150 }, { food: 'rice', qty: 200 }], Dinner: [], Snacks: [] } },
-  water: {},
-  habitList: DEFAULT_HABITS,
-  habits: {},
-  streak: 12,
-  history: [],
-  active: null,
-  posts: POSTS,
-  following: { 'Coach Will': true },
-});
+export const seed = (): State => {
+  const { food, water } = demoFood();
+  return {
+    version: 1,
+    name: 'Sam',
+    bio: 'Forged Strength · week 6',
+    targets: { kcal: 2400, p: 180, c: 260, f: 75 },
+    food,
+    water,
+    habitList: DEFAULT_HABITS,
+    habits: demoHabits(DEFAULT_HABITS.map((h) => h.id)),
+    streak: 12,
+    history: demoHistory(),
+    active: null,
+    posts: DEMO_POSTS,
+    following: { 'Coach Will': true, 'Dan Hughes': true, 'Jordan Lee': true },
+  };
+};
 
-type Ctx = { s: State; ready: boolean; set: (fn: (s: State) => State) => void };
+type Ctx = { s: State; ready: boolean; set: (fn: (s: State) => State) => void; reset: () => void };
 const StoreCtx = createContext<Ctx | null>(null);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
@@ -64,7 +68,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     timer.current = setTimeout(() => repo.save(KEY, s), 300);
   }, [s, ready]);
 
-  const value = useMemo(() => ({ s, ready, set: (fn: (s: State) => State) => setS((prev) => fn(prev)) }), [s, ready]);
+  const value = useMemo(() => ({ s, ready, set: (fn: (s: State) => State) => setS((prev) => fn(prev)), reset: () => setS(seed()) }), [s, ready]);
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
 }
 

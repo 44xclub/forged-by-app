@@ -27,7 +27,7 @@ export default function ExerciseProgress() {
   const { s } = useStore();
   const E = EXERCISES[id];
   const real: Pt[] = s.history.filter((h) => h.top[id]).reverse().map((h) => ({ d: new Date(h.date), kg: h.top[id].kg, reps: h.top[id].reps, vol: h.top[id].kg * h.top[id].reps }));
-  const pts = [...sample(id), ...real];
+  const pts = real.length >= 3 ? real : [...sample(id), ...real];
   const [sel, setSel] = useState(pts.length - 1);
   const W = 300, H = 150, mn = Math.min(...pts.map((p) => p.kg)) * 0.97, mx = Math.max(...pts.map((p) => p.kg)) * 1.03;
   const X = (i: number) => (i / (pts.length - 1)) * W, Y = (v: number) => H - 6 - ((v - mn) / (mx - mn || 1)) * (H - 12);
