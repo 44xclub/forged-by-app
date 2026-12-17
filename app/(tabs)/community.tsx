@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { Icon } from '../../src/components/Icon';
-import { Avatar, Btn, Mute, Row, Screen, T, tap } from '../../src/components/ui';
+import { Avatar, Btn, Flag, Mute, Row, Screen, Seg, T, tap } from '../../src/components/ui';
+import { PeopleBody, personColor } from '../../src/components/People';
+import { router } from 'expo-router';
 import { useStore } from '../../src/store';
 import { C } from '../../src/theme';
 
 export default function Community() {
   const { s, set } = useStore();
+  const [seg, setSeg] = useState<'feed' | 'people'>('feed');
   const [tab, setTab] = useState<'all' | 'following'>('all');
   const [composing, setComposing] = useState(false);
   const [text, setText] = useState('');
@@ -19,6 +22,8 @@ export default function Community() {
 
   return (
     <Screen title="Community" right={<Mute size={12}>2,418 members</Mute>}>
+      <Seg value={seg} onChange={setSeg} options={[['feed', 'Feed'], ['people', 'People']]} />
+      {seg === 'people' ? <PeopleBody /> : <>
       <Row style={{ justifyContent: 'space-between' }}>
         <Row style={{ gap: 18 }}>
           {(['all', 'following'] as const).map((k) => (
@@ -37,11 +42,11 @@ export default function Community() {
       ) : null}
       {posts.map((p) => (
         <View key={p.id} style={{ flexDirection: 'row', gap: 10, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.07)' }}>
-          <Avatar name={p.who} />
+          <Pressable onPress={() => router.push({ pathname: '/profile/[name]', params: { name: p.mine ? 'me' : p.who } })}><Avatar name={p.who} photo={p.mine ? s.photo : undefined} color={personColor(p.who)} /></Pressable>
           <View style={{ flex: 1, gap: 4 }}>
             <Row style={{ gap: 6 }}>
-              <T w="semi" size={14}>{p.who}</T>
-              {p.who === 'Coach Will' ? <View style={{ paddingHorizontal: 6, paddingVertical: 1, borderRadius: 999, backgroundColor: 'rgba(74,227,166,0.14)' }}><T size={10} w="semi" color={C.acc}>Coach</T></View> : null}
+              <Pressable onPress={() => router.push({ pathname: '/profile/[name]', params: { name: p.mine ? 'me' : p.who } })}><T w="semi" size={14}>{p.who}</T></Pressable>
+              {p.who === 'Coach Will' ? <Flag ok>Coach</Flag> : null}
               <Mute>· {p.time}</Mute>
             </Row>
             <T size={14} style={{ lineHeight: 21 }}>{p.text}</T>
@@ -63,6 +68,7 @@ export default function Community() {
           </View>
         </View>
       ))}
+      </>}
     </Screen>
   );
 }

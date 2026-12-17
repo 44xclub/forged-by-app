@@ -29,7 +29,7 @@ export default function Habits() {
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.sheet }} contentContainerStyle={{ padding: 18, gap: 6 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: C.sheet }} contentContainerStyle={{ padding: 18, paddingTop: 22, gap: 8 }}>
       <Row style={{ justifyContent: 'space-between', marginBottom: 6 }}>
         <View><T size={18} w="semi">Today's habits</T><Mute>{done} of {n} done · streak {s.streak}</Mute></View>
         <Btn small title={edit ? 'Done' : 'Edit'} onPress={() => setEdit(!edit)} />
@@ -37,18 +37,20 @@ export default function Habits() {
       {s.habitList.map((h) => {
         const on = !!s.habits[d]?.[h.id];
         return (
-          <Row key={h.id} style={{ minHeight: 52, gap: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.07)' }}>
+          <Pressable key={h.id} disabled={edit} onPress={() => toggle(h.id)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={h.label}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', minHeight: 56, gap: 12, paddingHorizontal: 12, borderRadius: 16, borderWidth: 1,
+              borderColor: on && !edit ? a(0.45) : C.line, backgroundColor: pressed ? 'rgba(255,255,255,0.1)' : on && !edit ? a(0.12) : C.card })}>
             {edit ? (
-              <Pressable accessibilityLabel={`Remove ${h.label}`} onPress={() => set((x) => ({ ...x, habitList: x.habitList.filter((y) => y.id !== h.id) }))} style={{ width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,107,139,0.12)' }}>
+              <Pressable accessibilityLabel={`Remove ${h.label}`} onPress={() => set((x) => ({ ...x, habitList: x.habitList.filter((y) => y.id !== h.id) }))} hitSlop={8} style={{ width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,107,139,0.12)' }}>
                 <Icon name="trash" size={15} color={C.bad} />
               </Pressable>
             ) : (
-              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={h.label} onPress={() => toggle(h.id)} style={{ width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.acc : 'transparent', borderWidth: on ? 0 : 1.5, borderColor: 'rgba(255,255,255,0.3)' }}>
-                {on ? <Icon name="check" size={16} color="#04140d" stroke={2.6} /> : null}
-              </Pressable>
+              <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.acc : 'transparent', borderWidth: on ? 0 : 1.5, borderColor: 'rgba(255,255,255,0.3)' }}>
+                {on ? <Icon name="check" size={15} color="#04140d" stroke={2.6} /> : null}
+              </View>
             )}
-            <Pressable style={{ flex: 1 }} onPress={() => !edit && toggle(h.id)}><T color={on && !edit ? C.mute : C.ink}>{h.label}</T></Pressable>
-          </Row>
+            <T style={{ flex: 1 }} color={on && !edit ? C.ink : C.ink} w={on && !edit ? 'semi' : 'reg'}>{h.label}</T>
+          </Pressable>
         );
       })}
       {edit ? (

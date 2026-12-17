@@ -20,7 +20,7 @@ function Gate() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'slide_from_right' }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="log" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.55], animation: 'slide_from_bottom' }} />
-      <Stack.Screen name="habits" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.7], animation: 'slide_from_bottom' }} />
+      <Stack.Screen name="habits" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
       <Stack.Screen name="food-add" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
       <Stack.Screen name="workout" options={{ gestureEnabled: false }} />
     </Stack>

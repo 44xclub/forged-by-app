@@ -11,7 +11,12 @@ export const C = {
   bad: '#ff6b8b',
   card: 'rgba(255,255,255,0.06)',
   line: 'rgba(255,255,255,0.12)',
-  sheet: '#101211',
+  sheet: '#121413',
+  soft: '#b8eedd',
+  rose: '#ff8fa8',
+  teal: '#7fd8c0',
+  indigo: '#4a5bd4',
+  orange: '#ff9b6b',
 };
 export const a = (alpha: number) => `rgba(${C.accRGB},${alpha})`;
 
@@ -23,4 +28,4 @@ export const F = {
   bold: 'Manrope_700Bold',
 };
 
-export const R = { card: 22, btn: 14, pill: 999 };
+export const R = { card: 24, btn: 14, pill: 999 };

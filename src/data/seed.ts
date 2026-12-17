@@ -2,7 +2,7 @@
 export type Exercise = { id: string; name: string; muscle: string; cues: string[] };
 export type SessionEx = { ex: string; sets: number; reps: string; kg: number; rest: number };
 export type Session = { id: string; name: string; mins: number; items: SessionEx[] };
-export type Programme = { id: string; name: string; weeks: number; days: number; type: string; level: string; desc: string; sessions: string[] };
+export type Programme = { id: string; name: string; weeks: number; days: number; type: string; level: string; desc: string; sessions: string[]; bg: [string, string]; icon: string };
 export type Food = { id: string; name: string; unit: 'g' | 'ml' | 'serving'; per: number; label: string; kcal: number; p: number; c: number; f: number };
 
 export const EXERCISES: Record<string, Exercise> = {
@@ -41,9 +41,14 @@ export const SESSIONS: Record<string, Session> = {
 export const WEEK_PLAN: (string | null)[] = ['lb', 'ub', null, 'ub', 'lb', 'pl', null]; // Mon..Sun
 
 export const PROGRAMMES: Programme[] = [
-  { id: 'fs', name: 'Forged Strength', weeks: 12, days: 5, type: 'Strength', level: 'Intermediate', desc: 'Strength first, built around the big lifts.', sessions: ['lb', 'ub', 'pl'] },
-  { id: 'b3', name: 'Busy 3-Day', weeks: 8, days: 3, type: 'Full body', level: 'Beginner', desc: 'Three full-body sessions for packed weeks.', sessions: ['lb', 'ub'] },
-  { id: 'hp', name: 'Hypertrophy Block', weeks: 10, days: 5, type: 'Muscle', level: 'Advanced', desc: 'Built to add size with smart volume.', sessions: ['ub', 'lb', 'pl'] },
+  { id: 'fs', name: 'Forged Strength', weeks: 12, days: 5, type: 'Strength', level: 'Intermediate', desc: 'Strength first, built around the big lifts with a conditioning finisher.', sessions: ['lb', 'ub', 'pl'], bg: ['#1d3a4a', '#141019'], icon: 'train' },
+  { id: 'hy', name: 'Hybrid Athlete', weeks: 8, days: 5, type: 'Hybrid', level: 'Intermediate', desc: 'Lifting plus running. For people who want to look good and move well.', sessions: ['ub', 'lb'], bg: ['#1d5a52', '#0f1513'], icon: 'run' },
+  { id: 'b3', name: 'Busy 3-Day', weeks: 0, days: 3, type: 'Strength', level: 'Beginner', desc: 'Full body, 45 minutes, for weeks when life is full.', sessions: ['lb', 'ub'], bg: ['#5a3a1d', '#15110d'], icon: 'clock' },
+  { id: 'hm', name: 'Home Dumbbell', weeks: 6, days: 4, type: 'Home', level: 'Beginner', desc: 'One pair of dumbbells and a bench. Hotel friendly.', sessions: ['ub', 'lb'], bg: ['#2a3f6b', '#0f1218'], icon: 'home' },
+  { id: 'sh', name: 'Shred 8', weeks: 8, days: 4, type: 'Fat loss', level: 'Intermediate', desc: 'Higher volume, short rests, daily steps. Pairs with a calorie target.', sessions: ['ub', 'lb', 'pl'], bg: ['#6b2a3f', '#180f12'], icon: 'flame' },
+  { id: 'bg', name: 'Foundations', weeks: 6, days: 3, type: 'Beginner', level: 'Beginner', desc: 'Learn the main lifts with coaching cues and video on every exercise.', sessions: ['lb', 'ub'], bg: ['#4a4a52', '#111114'], icon: 'book' },
+  { id: 'hp', name: 'Hypertrophy Block', weeks: 10, days: 5, type: 'Muscle', level: 'Advanced', desc: 'Upper, lower, push, pull, legs. Built to add size with smart volume.', sessions: ['ub', 'lb', 'pl'], bg: ['#1d4a42', '#0f0d18'], icon: 'train' },
+  { id: 'rn', name: 'Run 10K', weeks: 8, days: 4, type: 'Hybrid', level: 'Beginner', desc: 'Couch to a strong 10K, with two short strength sessions a week.', sessions: ['lb'], bg: ['#2a5a3f', '#0d1510'], icon: 'run' },
 ];
 
 export const FOODS: Food[] = [

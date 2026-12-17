@@ -20,6 +20,16 @@ const P: Record<string, string> = {
   clock: 'M12 21a9 9 0 100-18 9 9 0 000 18M12 7v5l3 2',
   flame: 'M12 21c-4 0-6-2.7-6-6 0-4 4-6 4-10 3 2 4 4 4 6 1-1 1.5-2 1.5-3 2 2 2.5 4.5 2.5 7 0 3.3-2 6-6 6z',
   edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+  run: 'M14 4.5a1.5 1.5 0 100-.01M8 20l3-6 3 2v5M6 11l3-3 4 1 2 3 3 1',
+  book: 'M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h10',
+  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  lock: 'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3',
+  watch: 'M8 7h8v10H8zM9 7l1-4h4l1 4M9 17l1 4h4l1-4',
+  chart: 'M4 19h16M7 15l4-5 3 3 5-7',
+  camera: 'M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7',
+  moon: 'M19 14.5A7.5 7.5 0 019.5 5 7.5 7.5 0 1019 14.5z',
+  bolt: 'M13 3L5 14h6l-1 7 8-11h-6z',
+  pulse: 'M3 12h4l2-5 4 10 2-5h6',
 };
 
 export function Icon({ name, size = 20, color = '#fff', stroke = 1.8, fill }: { name: keyof typeof P | string; size?: number; color?: string; stroke?: number; fill?: string }) {

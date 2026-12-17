@@ -22,6 +22,9 @@ export type State = {
   active: ActiveWorkout | null;
   posts: Post[];
   following: Record<string, boolean>;
+  photo?: string;
+  priv: { vis: 'everyone' | 'followers' | 'me'; stats: boolean; prog: boolean; lifts: boolean; posts: boolean };
+  lessonsDone: Record<string, boolean>;
 };
 
 const KEY = 'forgedby/state/v2';
@@ -33,7 +36,7 @@ export const seed = (): State => {
   return {
     version: 1,
     name: 'Sam',
-    bio: 'Forged Strength · week 6',
+    bio: 'Forged Strength · week 6. Training before work, 4 days a week.',
     targets: { kcal: 2400, p: 180, c: 260, f: 75 },
     food,
     water,
@@ -44,6 +47,8 @@ export const seed = (): State => {
     active: null,
     posts: DEMO_POSTS,
     following: { 'Coach Will': true, 'Dan Hughes': true, 'Jordan Lee': true },
+    priv: { vis: 'everyone', stats: true, prog: true, lifts: true, posts: true },
+    lessonsDone: { l4: true, l7: true },
   };
 };
 
@@ -106,6 +111,9 @@ export const startWorkout = (s: State, sessionId: string): State => {
     },
   };
 };
+
+export const startFree = (s: State): State => ({ ...s, active: { sessionId: 'free', name: 'Off-plan session', startedAt: Date.now(), ex: [] } });
+export const addExercise = (s: State, id: string): State => !s.active ? s : ({ ...s, active: { ...s.active, ex: [...s.active.ex, { id, rest: 90, sets: [{ kg: '', reps: '', done: false }, { kg: '', reps: '', done: false }, { kg: '', reps: '', done: false }] }] } });
 
 export const finishWorkout = (s: State): State => {
   const w = s.active;

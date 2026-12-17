@@ -1,12 +1,12 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Platform, Pressable, TextInput, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '../src/components/Icon';
-import { Btn, Card, IconBtn, Mute, Row, Screen, T, tap } from '../src/components/ui';
+import { Btn, Card, IconBtn, Li, List, Mute, Row, Screen, Sheet, T, tap } from '../src/components/ui';
 import { EXERCISES } from '../src/data/seed';
-import { finishWorkout, useStore } from '../src/store';
+import { addExercise, finishWorkout, useStore } from '../src/store';
 import { C, a } from '../src/theme';
 
 const mmss = (n: number) => `${Math.floor(n / 60)}:${String(Math.max(0, n) % 60).padStart(2, '0')}`;
@@ -20,6 +20,7 @@ export default function Workout() {
   const [form, setForm] = useState<string | null>(null);
   const [rest, setRest] = useState<{ end: number; total: number } | null>(null);
   const [now, setNow] = useState(Date.now());
+  const [picker, setPicker] = useState(false);
 
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   useEffect(() => {
@@ -43,7 +44,7 @@ export default function Workout() {
   const elapsed = Math.floor((now - w.startedAt) / 1000);
 
   const finish = () => {
-    const go = () => { set(finishWorkout); router.replace('/you'); };
+    const go = () => { set(finishWorkout); router.replace('/train'); };
     if (doneN < total && Platform.OS !== 'web') Alert.alert('Finish workout?', `${total - doneN} sets not ticked. They won't be saved.`, [{ text: 'Keep going', style: 'cancel' }, { text: 'Finish', onPress: go }]);
     else go();
   };
@@ -81,13 +82,16 @@ export default function Workout() {
               {isOpen ? (
                 <View style={{ paddingHorizontal: 14, paddingBottom: 12 }}>
                   <Row style={{ paddingBottom: 6 }}>
-                    <Mute size={11} style={{ width: 34 }}>SET</Mute><Mute size={11} style={{ flex: 1 }}>KG</Mute><Mute size={11} style={{ flex: 1 }}>REPS</Mute><View style={{ width: 40 }} />
+                    <Mute size={11} style={{ width: 40 }}>SET</Mute><Mute size={11} style={{ flex: 1 }}>KG</Mute><Mute size={11} style={{ flex: 1 }}>REPS</Mute><View style={{ width: 40 }} />
                   </Row>
                   {e.sets.map((st, si) => (
-                    <Row key={si} style={{ height: 50, gap: 8, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)', backgroundColor: st.done ? a(0.06) : 'transparent' }}>
-                      <T w="semi" color={C.mute} style={{ width: 26 }}>{si + 1}</T>
-                      <TextInput value={st.kg} onChangeText={(v) => upd(ei, si, { kg: v.replace(/[^0-9.]/g, '') })} keyboardType="decimal-pad" style={inp} accessibilityLabel={`Set ${si + 1} weight`} selectTextOnFocus />
-                      <TextInput value={st.reps} onChangeText={(v) => upd(ei, si, { reps: v.replace(/[^0-9]/g, '') })} keyboardType="number-pad" style={inp} accessibilityLabel={`Set ${si + 1} reps`} selectTextOnFocus />
+                    <Row key={si} style={{ height: 52, gap: 8, marginTop: 4, paddingHorizontal: 6, borderRadius: 12, borderWidth: 1,
+                      borderColor: st.done ? a(0.5) : 'transparent', backgroundColor: st.done ? a(0.14) : 'transparent' }}>
+                      <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: st.done ? C.acc : 'rgba(255,255,255,0.06)' }}>
+                        <T w="semi" size={13} color={st.done ? '#04140d' : C.mute}>{si + 1}</T>
+                      </View>
+                      <TextInput value={st.kg} placeholder="kg" placeholderTextColor={C.dim} onChangeText={(v) => upd(ei, si, { kg: v.replace(/[^0-9.]/g, '') })} keyboardType="decimal-pad" style={[inp, st.done && inpDone]} accessibilityLabel={`Set ${si + 1} weight`} selectTextOnFocus />
+                      <TextInput value={st.reps} placeholder="reps" placeholderTextColor={C.dim} onChangeText={(v) => upd(ei, si, { reps: v.replace(/[^0-9]/g, '') })} keyboardType="number-pad" style={[inp, st.done && inpDone]} accessibilityLabel={`Set ${si + 1} reps`} selectTextOnFocus />
                       {edit ? (
                         <Pressable onPress={() => { tap(); delSet(ei, si); }} accessibilityLabel={`Delete set ${si + 1}`} style={tick(false, true)}><Icon name="trash" size={16} color={C.bad} /></Pressable>
                       ) : (
@@ -106,8 +110,16 @@ export default function Workout() {
             </Card>
           );
         })}
-        <Btn kind="solid" title="Finish workout" onPress={finish} style={{ marginTop: 6 }} />
+        {!w.ex.length ? <Card><T w="semi">Add your first exercise</T><Mute>Pick what you did and log the sets.</Mute></Card> : null}
+        <Btn icon="plus" title="Add exercise" onPress={() => setPicker(true)} />
+        <Btn kind="primary" title="Finish workout" onPress={finish} style={{ marginTop: 6 }} disabled={!w.ex.length} />
       </Screen>
+      <Sheet open={picker} onClose={() => setPicker(false)}>
+        <T size={18} w="semi" style={{ marginBottom: 8 }}>Add exercise</T>
+        <ScrollView style={{ maxHeight: 440 }}><List>
+          {Object.entries(EXERCISES).map(([id, E]) => <Li key={id} title={E.name} sub={E.muscle} onPress={() => { set((x) => addExercise(x, id)); setOpen(w.ex.length); setPicker(false); }} />)}
+        </List></ScrollView>
+      </Sheet>
       {rest ? (
         <View style={{ position: 'absolute', left: 16, right: 16, bottom: ins.bottom + 16, padding: 14, borderRadius: 20, backgroundColor: 'rgba(16,18,17,0.96)', borderWidth: 1, borderColor: a(0.4) }}>
           <Row style={{ gap: 12 }}>
@@ -127,4 +139,5 @@ export default function Workout() {
 }
 
 const inp = { flex: 1, height: 38, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.06)', color: C.ink, fontFamily: 'Manrope_500Medium', fontSize: 16, paddingHorizontal: 10 } as const;
+const inpDone = { backgroundColor: 'rgba(4,20,13,0.35)', color: C.acc } as const;
 const tick = (on: boolean, del = false) => ({ width: 40, height: 38, borderRadius: 10, alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: on ? C.acc : 'rgba(255,255,255,0.06)', borderWidth: del ? 1 : 0, borderColor: 'rgba(255,107,139,0.4)' });

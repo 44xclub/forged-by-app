@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { Alert, Platform, Pressable, View } from 'react-native';
 import { Icon } from '../../src/components/Icon';
-import { Avatar, Card, Label, Mute, Row, Screen, T, s as us } from '../../src/components/ui';
+import { Avatar, Btn, Card, H2, Li, List, Mute, Row, Screen, T, Tile } from '../../src/components/ui';
+import { BODY, LESSONS } from '../../src/data/body';
 import { EXERCISES } from '../../src/data/seed';
 import { useStore } from '../../src/store';
 import { C } from '../../src/theme';
@@ -11,41 +12,49 @@ export default function You() {
   const doReset = () => Platform.OS === 'web' ? reset() : Alert.alert('Reset demo data?', 'Everything you have logged is replaced with fresh sample data.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Reset', style: 'destructive', onPress: reset }]);
   const best: Record<string, { kg: number; reps: number }> = {};
   for (const h of s.history) for (const [id, v] of Object.entries(h.top)) if (!best[id] || v.kg > best[id].kg) best[id] = v;
-  const lifts = ['bench', 'squat', 'rdl', 'row'].map((id) => [id, best[id]] as const);
+  const vol = s.history.reduce((n, h) => n + h.volume, 0);
+  const learnt = LESSONS.filter((l) => s.lessonsDone[l.id]).length;
 
   return (
-    <Screen title="You">
-      <Row style={{ gap: 12 }}>
-        <Avatar name={s.name} size={56} />
-        <View style={{ flex: 1 }}><T size={20} w="semi">{s.name}</T><Mute>{s.bio || 'Forged Strength · week 6'}</Mute></View>
-      </Row>
+    <Screen title="You" right={<Btn small icon="edit" title="Edit" onPress={() => router.push('/edit-profile')} />}>
+      <Pressable onPress={() => router.push({ pathname: '/profile/[name]', params: { name: 'me' } })} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+        <Row style={{ gap: 14 }}>
+          <Avatar name={s.name} size={64} photo={s.photo} />
+          <View style={{ flex: 1 }}>
+            <T size={20} w="semi">{s.name}</T>
+            <Mute numberOfLines={2}>{s.bio}</Mute>
+            <T size={12} w="semi" color={C.soft} style={{ marginTop: 4 }}>View profile</T>
+          </View>
+          <Icon name="chev" size={16} color={C.dim} />
+        </Row>
+      </Pressable>
       <Row style={{ gap: 8 }}>
-        {[['Workouts', String(s.history.length)], ['Streak', `${s.streak}d`], ['Volume', `${Math.round(s.history.reduce((n, h) => n + h.volume, 0) / 1000)}t`]].map(([l, v]) => (
-          <Card key={l} style={{ flex: 1, padding: 12 }}><Mute size={11}>{l}</Mute><T size={22} w="light">{v}</T></Card>
-        ))}
+        <Tile center label="Workouts" value={s.history.length} />
+        <Tile center label="Streak" value={s.streak} unit="d" />
+        <Tile center label="Volume" value={Math.round(vol / 1000)} unit="t" />
       </Row>
-      <Card>
-        <Label>Best lifts</Label>
-        {lifts.map(([id, b]) => (
-          <Pressable key={id} style={us.li} onPress={() => router.push({ pathname: '/exercise/[id]', params: { id } })}>
-            <T style={{ flex: 1 }}>{EXERCISES[id].name}</T>
-            <Mute>{b ? `${b.kg} kg × ${b.reps}` : 'Not logged yet'}</Mute>
-            <Icon name="chev" size={14} color={C.dim} />
-          </Pressable>
+      <List>
+        <Li left={<Icon name="pulse" size={18} color={C.soft} />} title="Body" sub="Readiness, load, sleep, trends" right={`${BODY.ready}%`} onPress={() => router.push('/body')} />
+        <Li left={<Icon name="book" size={18} color={C.soft} />} title="Education" sub={`${learnt} of ${LESSONS.length} lessons completed`} onPress={() => router.push('/learn')} />
+        <Li left={<Icon name="food" size={18} color={C.soft} />} title="Nutrition targets" sub={`${s.targets.kcal.toLocaleString('en-GB')} kcal · ${s.targets.p}g protein`} onPress={() => router.push('/nutrition')} />
+        <Li left={<Icon name="users" size={18} color={C.soft} />} title="Privacy" sub={s.priv.vis === 'me' ? 'Only you' : s.priv.vis === 'followers' ? 'Followers' : 'Everyone'} onPress={() => router.push('/edit-profile')} />
+      </List>
+      <H2>Best lifts</H2>
+      <List>
+        {['bench', 'squat', 'rdl', 'row'].map((id) => (
+          <Li key={id} title={EXERCISES[id].name} right={best[id] ? <T size={15} w="light">{best[id].kg} kg × {best[id].reps}</T> : 'Not logged yet'} onPress={() => router.push({ pathname: '/exercise/[id]', params: { id } })} />
         ))}
-      </Card>
-      <Card>
-        <Label>History</Label>
-        {s.history.length ? s.history.slice(0, 10).map((h, i) => (
-          <Row key={i} style={us.li}>
-            <View style={{ flex: 1 }}><T size={14}>{h.name}</T><Mute size={12}>{new Date(h.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} · {h.mins} min · {h.sets} sets</Mute></View>
-            <Mute>{Math.round(h.volume).toLocaleString('en-GB')} kg</Mute>
-          </Row>
-        )) : <Mute style={{ marginTop: 8 }}>Finish a workout and it shows up here.</Mute>}
-      </Card>
-      <Card>
+      </List>
+      <H2>History</H2>
+      <List>
+        {s.history.slice(0, 8).map((h, i) => (
+          <Li key={i} title={h.name} sub={`${new Date(h.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} · ${h.mins} min · ${h.sets} sets`} right={`${Math.round(h.volume).toLocaleString('en-GB')} kg`} />
+        ))}
+      </List>
+      <Card style={{ borderColor: 'rgba(74,227,166,0.35)' }}>
         <T w="semi" size={16}>Want a coach in your corner?</T>
         <Mute style={{ marginTop: 2 }}>1:1 coaching with Will: a programme built for you, weekly check-ins and direct chat.</Mute>
+        <Btn kind="primary" title="Apply for 1:1 coaching" style={{ marginTop: 10 }} onPress={() => Alert.alert('Thanks', 'Applications open with the full launch. Will is notified.')} />
       </Card>
       <Pressable onPress={doReset} style={{ alignSelf: 'center', padding: 10 }}><Mute size={12}>Reset demo data</Mute></Pressable>
     </Screen>
