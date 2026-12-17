@@ -3,6 +3,7 @@ import React from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextProps, View, ViewProps, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, R, a } from '../theme';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { Icon } from './Icon';
 
 export const tap = () => { if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {}); };
@@ -61,7 +62,12 @@ export function Screen({ children, title, sub, back, right, scroll = true }: { c
   const body = <>{head}{children}</>;
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <View pointerEvents="none" style={s.glow} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 520 }}>
+        <Svg width="100%" height="100%">
+          <Defs><RadialGradient id="g" cx="15%" cy="0%" rx="90%" ry="70%"><Stop offset="0" stopColor={C.acc} stopOpacity={0.16} /><Stop offset="1" stopColor={C.acc} stopOpacity={0} /></RadialGradient></Defs>
+          <Rect x="0" y="0" width="100%" height="100%" fill="url(#g)" />
+        </Svg>
+      </View>
       {scroll ? (
         <ScrollView contentContainerStyle={{ paddingTop: ins.top + 10, paddingHorizontal: 16, paddingBottom: 130, gap: 12 }} keyboardShouldPersistTaps="handled">{body}</ScrollView>
       ) : <View style={{ flex: 1, paddingTop: ins.top + 10, paddingHorizontal: 16, gap: 12 }}>{body}</View>}
